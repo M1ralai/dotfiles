@@ -199,7 +199,7 @@ Araçlar [`nvim/lua/toolchain.lua`](nvim/lua/toolchain.lua) ile her platformda a
 
 **C/C++ için:**
 
-- `clangd`, `--query-driver` ile projenin gerçek derleyicisini (sistem gcc/clang, Homebrew, `~/.platformio/packages/*`, `~/.espressif/tools/**`) çalıştırıp include yollarını ve hedef mimariyi ondan öğrenir. ESP32 (xtensa) ve ARM gibi çapraz derleyicilerde `<Arduino.h>`, `<freertos/...>` bu sayede çözülür.
+- `clangd`, `--query-driver` ile projenin gerçek derleyicisini (sistem gcc/clang, Homebrew, `~/.platformio/packages/*`) çalıştırıp include yollarını ve hedef mimariyi ondan öğrenir. ESP32 (xtensa) ve ARM gibi çapraz derleyicilerde `<Arduino.h>`, `<freertos/...>` bu sayede çözülür.
 - `compile_commands.json` olmayan dosyalarda Linux'ta `g++`'ın kullandığı GCC kurulumu (`--gcc-install-dir`), macOS'ta SDK (`-isysroot`) clangd'ye verilir. Ubuntu'daki `'iostream' file not found` hatası bu şekilde giderilir.
 - `:CompileDb` projedeki build sistemini bulur ve `compile_commands.json` üretir, sonra clangd'yi yeniden başlatır:
 

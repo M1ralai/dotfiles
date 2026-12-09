@@ -50,11 +50,11 @@ end
 -- clangd ------------------------------------------------------------------
 
 -- Compilers clangd may execute (--query-driver) to learn their built-in include paths
--- and target. Covers system gcc/clang, Homebrew, PlatformIO and ESP-IDF toolchains.
+-- and target. Covers system gcc/clang, Homebrew and PlatformIO toolchains.
 local function query_driver()
   local dirs = {
     "/usr/bin", "/usr/local/bin", "/opt/homebrew/bin", "/opt/homebrew/opt/*/bin", "/opt/**/bin",
-    home .. "/.platformio/packages/*/bin", home .. "/.espressif/tools/**/bin",
+    home .. "/.platformio/packages/*/bin",
   }
   local globs = {}
   for _, dir in ipairs(dirs) do
