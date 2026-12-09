@@ -205,7 +205,7 @@ Araçlar [`nvim/lua/toolchain.lua`](nvim/lua/toolchain.lua) ile her platformda a
 
 | Proje işareti | Çalıştırılan komut |
 |---|---|
-| `platformio.ini` | `pio run -t compiledb` (+ yoksa xtensa/GCC bayraklarını temizleyen `.clangd`) |
+| `platformio.ini` | `pio run -t compiledb` + `.clangd` (ESP GCC bayraklarını temizler, macOS SDK / `/usr/include` başlıklarını dışarıda tutar; elle yazılmış `.clangd`'ye dokunmaz) |
 | `CMakeLists.txt` | `cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON` |
 | `meson.build` | `meson setup build` |
 | `Makefile` | `bear -- make` |
