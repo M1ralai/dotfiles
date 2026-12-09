@@ -4,6 +4,7 @@ vim.pack.add({
   { src = "https://github.com/nvim-mini/mini.nvim", version = "stable" },
   { src = "https://github.com/stevearc/conform.nvim" },
   { src = "https://github.com/lewis6991/gitsigns.nvim" },
+  { src = "https://github.com/seblyng/roslyn.nvim" },
 }, { confirm = false })
 
 require("nvim-treesitter").setup({ install_dir = vim.fn.stdpath("data") .. "/site" })
@@ -16,6 +17,7 @@ vim.api.nvim_create_autocmd("FileType", {
     end
   end,
 })
+
 -- Parser downloads are explicit (:TSInstall / :TSUpdate), never triggered by editing.
 require("mini.ai").setup({ n_lines = 300 })
 require("mini.surround").setup()

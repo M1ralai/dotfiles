@@ -337,11 +337,15 @@ An LSP keymap becomes active **when a compatible language server attaches**. If 
 | Language | LSP executable | Formatter | Config root cues |
 |---|---|---|---|
 | Go | `gopls` | `gofmt` | `go.work`, `go.mod`, `.git` |
-| C/C++ | `clangd` | `clang-format` | `.clangd`, `compile_commands.json`, `compile_flags.txt`, `.git` |
+| C/C++ | `clangd` | `clang-format` | `.clangd`, `compile_commands.json`, `compile_flags.txt`, `platformio.ini`, `.git` |
 | Rust | `rust-analyzer` | `rustfmt` | `Cargo.toml`, `rust-project.json`, `.git` |
+| Zig | `zls` | `zigfmt` | `build.zig`, `build.zig.zon`, `.git` |
 | Lua | `lua-language-server` | `stylua` | `.luarc.json[c]`, `.git` |
+| C# | `roslyn` (roslyn.nvim) | — | managed by the plugin |
 
-`gopls` has `completeUnimported=true`. Inlay hints, CodeLens, native LSP semantic recoloring and noisy virtual diagnostics are disabled; diagnostics remain underlined, retrievable on demand. The old Mason bin directory, if present, is appended to Neovim's PATH; nothing is installed by this config.
+All of the above is defined in `lua/languages.lua`. `:Lang` shows which tools were found and how to install missing ones; `:CompileDb` generates `compile_commands.json` (PlatformIO, CMake, Meson, Make via bear) and restarts clangd.
+
+`gopls` has `completeUnimported=true`. Inlay hints, CodeLens, native LSP semantic recoloring and noisy virtual diagnostics are disabled; diagnostics remain underlined, retrievable on demand. Executables are looked up in Mason bin directories first, then PATH, then versioned names such as `clangd-18`; nothing is installed by this config.
 
 ### blink.cmp: actual mappings from `lua/completion.lua`
 

@@ -36,7 +36,11 @@ Dile göre ayrıca ilgili araçları kurmalısın:
 | Go | `gopls` | `gofmt` |
 | C / C++ | `clangd` | `clang-format` |
 | Rust | `rust-analyzer` | `rustfmt` |
+| Zig | `zls` | `zig fmt` |
 | Lua | `lua-language-server` | `stylua` |
+| C# | `roslyn` (roslyn.nvim) | — |
+
+Neovim içinde `:Lang` yazınca hangi araçların bulunduğunu ve eksik olanların bu işletim sisteminde nasıl kurulacağını (brew / apt / Mason) görürsün.
 
 Eksik language server'lar kendiliğinden yüklenmez. `lazygit`, `direnv` ve kişisel Zsh temaları gibi araçlar da isteğe bağlıdır.
 
@@ -176,11 +180,44 @@ Neovim ve tmux, Ghostty olmadan da kullanılabilir. macOS'ta Ghostty için Rose 
 └── zsh/                         # Kişisel Zsh örnekleri (installer dokunmaz)
 ```
 
+## Diller, LSP ve compile_commands.json
+
+Dil desteğinin tamamı tek dosyada: [`nvim/lua/languages.lua`](nvim/lua/languages.lua). `lsp.lua`, `formatting.lua` ve `:Lang` her şeyi bu tablodan okur. Yeni bir dil eklemek için bir kayıt eklemen yeterli:
+
+```lua
+{
+  name = "Python",
+  lsp = { basedpyright = { cmd = { "basedpyright-langserver", "--stdio" }, filetypes = { "python" },
+    root_markers = { "pyproject.toml", "setup.py", ".git" } } },
+  format = { python = { "ruff_format" } },
+  install = { ["basedpyright-langserver"] = { mason = "basedpyright", brew = "basedpyright" },
+              ruff = { mason = "ruff", brew = "ruff", apt = "ruff" } },
+},
+```
+
+Araçlar [`nvim/lua/toolchain.lua`](nvim/lua/toolchain.lua) ile her platformda aynı sırayla aranır: önce Mason (`~/.local/share/nvim*/mason/bin`) ve PlatformIO'nun kendi venv'i, sonra `PATH`, en son da Debian/Ubuntu'nun sürüm numaralı adları (`clangd-18`, `clang-format-18`).
+
+**C/C++ için:**
+
+- `clangd`, `--query-driver` ile projenin gerçek derleyicisini (sistem gcc/clang, Homebrew, `~/.platformio/packages/*`, `~/.espressif/tools/**`) çalıştırıp include yollarını ve hedef mimariyi ondan öğrenir. ESP32 (xtensa) ve ARM gibi çapraz derleyicilerde `<Arduino.h>`, `<freertos/...>` bu sayede çözülür.
+- `compile_commands.json` olmayan dosyalarda Linux'ta `g++`'ın kullandığı GCC kurulumu (`--gcc-install-dir`), macOS'ta SDK (`-isysroot`) clangd'ye verilir. Ubuntu'daki `'iostream' file not found` hatası bu şekilde giderilir.
+- `:CompileDb` projedeki build sistemini bulur ve `compile_commands.json` üretir, sonra clangd'yi yeniden başlatır:
+
+| Proje işareti | Çalıştırılan komut |
+|---|---|
+| `platformio.ini` | `pio run -t compiledb` (+ yoksa xtensa/GCC bayraklarını temizleyen `.clangd`) |
+| `CMakeLists.txt` | `cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON` |
+| `meson.build` | `meson setup build` |
+| `Makefile` | `bear -- make` |
+
+Yeni bir build sistemi eklemek için `toolchain.lua` içindeki `M.generators` listesine bir kayıt ekle. `compile_commands.json` ve `.cache/` dosyalarını projenin `.gitignore`'una eklemeyi unutma.
+
 ## Sorun giderme
 
 - **`Ctrl-Space A` çalışmıyor:** tmux içinde misin? `~/.config/tmux/agent-popup` var mı? `command -v codex` çalışıyor mu? Terminal/OS kısayolu engelliyor olabilir.
 - **`Space a g` hata veriyor:** Antigravity Visual Q&A henüz etkin değil; Codex için `Space a c` kullan.
-- **Completion/LSP yok:** İlgili language server'ın PATH'te olduğundan emin ol. `:checkhealth` ile Neovim durumunu incele.
+- **Completion/LSP yok:** `:Lang` ile araç bulunuyor mu bak; `:checkhealth vim.lsp` ile Neovim durumunu incele.
+- **C/C++'ta include bulunamıyor:** Projede `:CompileDb` çalıştır. PlatformIO'da `platformio.ini`'yi değiştirdikten sonra da tekrar çalıştır.
 - **AI önerisi stale:** Kaynak kod veya buffer yaşam döngüsü değişmiştir. Güncel kodu seçip yeni öneri iste.
 - **Wallpaper görünmüyor:** Önce [Ghostty rehberini](ghostty/README.md), yol yer tutucularını ve `sync-wallpaper status` çıktısını kontrol et.
 

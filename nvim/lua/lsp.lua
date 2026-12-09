@@ -1,39 +1,33 @@
+-- Servers come from languages.lua; this file only wires them up and sets keymaps.
 local capabilities = require("blink.cmp").get_lsp_capabilities()
-local state = vim.fn.stdpath("state")
-local configs = {
-  gopls = { cmd = { "gopls" }, filetypes = { "go", "gomod", "gowork", "gotmpl" },
-    root_markers = { "go.work", "go.mod", ".git" },
-    settings = { gopls = { semanticTokens = false, completeUnimported = true } } },
-  clangd = { cmd = { "clangd", "--header-insertion=never" }, filetypes = { "c", "cpp", "objc", "objcpp" },
-    root_markers = { ".clangd", "compile_commands.json", "compile_flags.txt", ".git" } },
-  rust_analyzer = { cmd = { "rust-analyzer" }, filetypes = { "rust" },
-    root_markers = { "Cargo.toml", "rust-project.json", ".git" },
-    settings = { ["rust-analyzer"] = { checkOnSave = false } } },
-  lua_ls = { cmd = { "lua-language-server", "--logpath=" .. state .. "/lua-ls", "--metapath=" .. state .. "/lua-ls/meta" },
-    filetypes = { "lua" }, root_markers = { ".luarc.json", ".luarc.jsonc", ".git" },
-    settings = { Lua = { telemetry = { enable = false }, hint = { enable = false },
-      workspace = { checkThirdParty = false } } },
-    on_init = function(client)
-      local folder = client.config.root_dir or ""
-      -- Neovim globals belong only to this config, not to unrelated Lua projects.
-      local config = vim.fn.stdpath("config")
-      local name = vim.api.nvim_buf_get_name(0)
-      if name:sub(1, #config + 1) == config .. "/" and not vim.uv.fs_stat(folder .. "/.luarc.json")
-        and not vim.uv.fs_stat(folder .. "/.luarc.jsonc") then
-        client.config.settings.Lua.runtime = { version = "LuaJIT" }
-        client.config.settings.Lua.diagnostics = { globals = { "vim" } }
-        client.config.settings.Lua.workspace.library = { vim.env.VIMRUNTIME }
-        client:notify("workspace/didChangeConfiguration", { settings = client.config.settings })
+local tc = require("toolchain")
+
+for _, lang in ipairs(require("languages")) do
+  if lang.extensions then vim.filetype.add({ extension = lang.extensions }) end
+  for name, spec in pairs(lang.lsp or {}) do
+    local config = vim.deepcopy(spec)
+    config.managed, config.setup = nil, nil
+    config.capabilities = capabilities
+    if spec.managed then
+      vim.lsp.config(name, config)
+      vim.lsp.enable(name)
+    else
+      local exe = tc.find(config.cmd[1])
+      if exe then
+        config.cmd[1] = exe
+        if spec.setup then config = spec.setup(config) end
+        vim.lsp.config(name, config)
+        vim.lsp.enable(name)
       end
-    end },
-}
-for name, config in pairs(configs) do
-  config.capabilities = capabilities
-  if vim.fn.executable(config.cmd[1]) == 1 then
-    vim.lsp.config(name, config)
-    vim.lsp.enable(name)
+    end
   end
 end
+
+vim.api.nvim_create_user_command("CompileDb", tc.compile_db,
+  { desc = "Generate compile_commands.json for this project (PlatformIO, CMake, Meson, Make)" })
+vim.api.nvim_create_user_command("Lang", function() require("lang_status").show() end,
+  { desc = "Show language servers/formatters found on this machine and how to install missing ones" })
+
 vim.api.nvim_create_autocmd("LspAttach", {
   callback = function(ev)
     local client = vim.lsp.get_client_by_id(ev.data.client_id)

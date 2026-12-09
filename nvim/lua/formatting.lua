@@ -1,19 +1,15 @@
 local conform = require("conform")
+
+-- Formatter assignments and overrides come from languages.lua.
+local by_ft, formatters = {}, {}
+for _, lang in ipairs(require("languages")) do
+  for ft, names in pairs(lang.format or {}) do by_ft[ft] = names end
+  for name, spec in pairs(lang.formatters or {}) do formatters[name] = spec end
+end
+
 conform.setup({
-  formatters_by_ft = {
-    go = { "gofmt" }, c = { "clang_format" }, cpp = { "clang_format" },
-    rust = { "rustfmt" }, lua = { "stylua" },
-  },
-  formatters = {
-    clang_format = {
-      prepend_args = function(_, ctx)
-        -- Respect project styles; otherwise match this editor's C/C++ indentation.
-        local style = vim.fs.find({ ".clang-format", "_clang-format" }, { path = ctx.dirname, upward = true })[1]
-        if style then return {} end
-        return { "--style={BasedOnStyle: LLVM, IndentWidth: 4, TabWidth: 4, UseTab: Never}" }
-      end,
-    },
-  },
+  formatters_by_ft = by_ft,
+  formatters = formatters,
   format_on_save = function(buf)
     -- Off by default; opt in per buffer with Space u f.
     if vim.b[buf].invisible_format_on_save then return { timeout_ms = 1500, lsp_format = "never" } end

@@ -26,6 +26,10 @@
     "render-markdown.nvim": {
       "rev": "eef01965fd23156bab6d8f7d678d1161a7f621e6",
       "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim"
+    },
+    "roslyn.nvim": {
+      "rev": "13103877cd3adcc395e80740fa5de104457eb22b",
+      "src": "https://github.com/seblyng/roslyn.nvim"
     }
   }
 }
